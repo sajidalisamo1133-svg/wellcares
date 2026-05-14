@@ -1,0 +1,338 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --primary: #1a3a8f;
+    --primary-light: #2d5be3;
+    --accent: #00c6ff;
+    --danger: #e24b4a;
+    --success: #1D9E75;
+    --warning: #EF9F27;
+    --bg: #f0f4ff;
+    --card: #ffffff;
+    --text: #1a1a2e;
+    --muted: #6b7280;
+    --border: rgba(26,58,143,0.15);
+  }
+  body { font-family: 'Segoe UI', sans-serif; }
+  .dash-root { background: var(--bg); min-height: 100vh; padding: 0; }
+  .topbar { background: linear-gradient(135deg, #0d1f5c 0%, #1a3a8f 60%, #2d5be3 100%); padding: 0 20px; display: flex; align-items: center; justify-content: space-between; height: 54px; }
+  .topbar-logo { color: #fff; font-size: 18px; font-weight: 700; letter-spacing: 1px; display: flex; align-items: center; gap: 8px; }
+  .topbar-logo span { color: var(--accent); }
+  .topbar-user { display: flex; align-items: center; gap: 10px; color: #fff; font-size: 13px; }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; color: #0d1f5c; }
+  .panel-tabs { display: flex; background: #0d1f5c; padding: 0 20px; gap: 4px; }
+  .ptab { padding: 10px 20px; color: rgba(255,255,255,0.6); font-size: 13px; font-weight: 500; cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s; border-radius: 4px 4px 0 0; }
+  .ptab:hover { color: #fff; background: rgba(255,255,255,0.08); }
+  .ptab.active { color: var(--accent); border-bottom-color: var(--accent); background: rgba(0,198,255,0.08); }
+  .content { padding: 20px; display: none; }
+  .content.active { display: block; }
+  .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .stat-card { background: var(--card); border-radius: 12px; padding: 16px; border: 1px solid var(--border); }
+  .stat-card .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .stat-card .value { font-size: 24px; font-weight: 700; color: var(--primary); }
+  .stat-card .sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .stat-card.blue { border-left: 3px solid var(--primary-light); }
+  .stat-card.green { border-left: 3px solid var(--success); }
+  .stat-card.red { border-left: 3px solid var(--danger); }
+  .stat-card.amber { border-left: 3px solid var(--warning); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  .card { background: var(--card); border-radius: 12px; padding: 16px; border: 1px solid var(--border); }
+  .card-title { font-size: 13px; font-weight: 600; color: var(--primary); margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .badge-success { background: #e8f8f3; color: #0F6E56; }
+  .badge-danger { background: #fce8e8; color: #A32D2D; }
+  .badge-warning { background: #fef3e2; color: #854F0B; }
+  .badge-info { background: #e6f1fb; color: #185FA5; }
+  .appt-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .appt-row:last-child { border-bottom: none; }
+  .appt-doc { font-weight: 500; color: var(--text); }
+  .appt-date { color: var(--muted); font-size: 12px; }
+  .btn { padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all 0.15s; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-light); }
+  .btn-outline { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
+  .btn-outline:hover { background: #e8eeff; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-sm { padding: 4px 10px; font-size: 11px; border-radius: 6px; }
+  .form-row { margin-bottom: 12px; }
+  .form-row label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  .form-row input, .form-row select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; color: var(--text); background: var(--bg); }
+  .notif { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
+  .notif:last-child { border-bottom: none; }
+  .notif-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+  .notif-text { font-size: 13px; color: var(--text); }
+  .notif-time { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .table th { text-align: left; padding: 8px 10px; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1.5px solid var(--border); }
+  .table td { padding: 10px 10px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+  .table tr:last-child td { border-bottom: none; }
+  .progress-bar { height: 6px; border-radius: 3px; background: var(--bg); overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 3px; transition: width 0.5s; }
+  .sidebar-nav { display: none; }
+  .section-header { font-size: 16px; font-weight: 700; color: var(--primary); margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid var(--accent); display: inline-block; }
+  .user-info-row { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .big-avatar { width: 54px; height: 54px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--accent)); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px; color: #fff; }
+  .chart-bar-wrap { display: flex; align-items: flex-end; gap: 6px; height: 80px; margin-top: 8px; }
+  .chart-bar { flex: 1; border-radius: 4px 4px 0 0; position: relative; }
+  .chart-bar span { position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%); font-size: 10px; color: var(--muted); white-space: nowrap; }
+  .pills-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .pill { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; cursor: pointer; border: 1px solid var(--border); color: var(--muted); background: var(--card); transition: all 0.15s; }
+  .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .action-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+</style>
+
+<div class="dash-root">
+  <div class="topbar">
+    <div class="topbar-logo">&#9889; <span>COVID</span>-19 Portal</div>
+    <div class="topbar-user">
+      <div class="avatar">AK</div>
+      <span>Ali Khan</span>
+    </div>
+  </div>
+
+  <div class="panel-tabs">
+    <div class="ptab active" onclick="switchPanel('user')">&#128100; User Panel</div>
+    <div class="ptab" onclick="switchPanel('admin')">&#128737; Admin Panel</div>
+    <div class="ptab" onclick="switchPanel('patient')">&#129657; Patient Panel</div>
+  </div>
+
+  <!-- USER PANEL -->
+  <div id="panel-user" class="content active">
+    <div class="section-header">User Dashboard</div>
+    <div class="stats-row">
+      <div class="stat-card blue"><div class="label">Appointments</div><div class="value">4</div><div class="sub">2 upcoming</div></div>
+      <div class="stat-card green"><div class="label">Reports Ready</div><div class="value">2</div><div class="sub">PDF available</div></div>
+      <div class="stat-card amber"><div class="label">Payments Due</div><div class="value">PKR 2,500</div><div class="sub">1 pending</div></div>
+      <div class="stat-card red"><div class="label">Notifications</div><div class="value">3</div><div class="sub">Unread</div></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">My Profile <button class="btn btn-outline btn-sm">Edit</button></div>
+        <div class="user-info-row">
+          <div class="big-avatar">AK</div>
+          <div>
+            <div style="font-weight:700;font-size:15px;color:var(--text)">Ali Khan</div>
+            <div style="font-size:12px;color:var(--muted)">ali.khan@gmail.com</div>
+            <div style="font-size:12px;color:var(--muted)">+92 300 1234567</div>
+          </div>
+        </div>
+        <div class="form-row"><label>Full Name</label><input value="Ali Khan" /></div>
+        <div class="form-row"><label>Phone</label><input value="+92 300 1234567" /></div>
+        <div class="action-btns"><button class="btn btn-primary">Save Changes</button></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Book Appointment</div>
+        <div class="form-row"><label>Select Doctor</label>
+          <select><option>Dr. Sara Ahmed – General</option><option>Dr. Bilal Raza – Pulmonologist</option><option>Dr. Nadia Malik – Cardiologist</option></select>
+        </div>
+        <div class="form-row"><label>Date</label><input type="date" /></div>
+        <div class="form-row"><label>Time Slot</label>
+          <select><option>09:00 AM</option><option>11:00 AM</option><option>02:00 PM</option><option>04:00 PM</option></select>
+        </div>
+        <div class="form-row"><label>Appointment Type</label>
+          <select><option>COVID-19 Consultation</option><option>Follow-up</option><option>Test Result Review</option></select>
+        </div>
+        <div class="action-btns"><button class="btn btn-primary">Confirm Booking</button></div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">Appointment History</div>
+        <div class="appt-row"><div><div class="appt-doc">Dr. Sara Ahmed</div><div class="appt-date">15 Apr 2026 – 10:00 AM</div></div><span class="badge badge-success">Completed</span></div>
+        <div class="appt-row"><div><div class="appt-doc">Dr. Bilal Raza</div><div class="appt-date">28 Apr 2026 – 02:00 PM</div></div><span class="badge badge-info">Upcoming</span></div>
+        <div class="appt-row"><div><div class="appt-doc">Dr. Nadia Malik</div><div class="appt-date">05 May 2026 – 11:00 AM</div></div><span class="badge badge-info">Upcoming</span></div>
+        <div class="appt-row"><div><div class="appt-doc">Dr. Sara Ahmed</div><div class="appt-date">02 Mar 2026 – 09:00 AM</div></div><span class="badge badge-danger">Cancelled</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Notifications</div>
+        <div class="notif"><div class="notif-dot" style="background:var(--success)"></div><div><div class="notif-text">Appointment with Dr. Bilal confirmed for Apr 28</div><div class="notif-time">2 hours ago</div></div></div>
+        <div class="notif"><div class="notif-dot" style="background:var(--warning)"></div><div><div class="notif-text">Payment of PKR 2,500 is pending</div><div class="notif-time">1 day ago</div></div></div>
+        <div class="notif"><div class="notif-dot" style="background:var(--primary-light)"></div><div><div class="notif-text">Your COVID-19 report is ready to download</div><div class="notif-time">3 days ago</div></div></div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">Payments</div>
+        <div class="appt-row"><div><div class="appt-doc">Consultation – Dr. Sara Ahmed</div><div class="appt-date">15 Apr 2026</div></div><span class="badge badge-success">PKR 2,000 Paid</span></div>
+        <div class="appt-row"><div><div class="appt-doc">Consultation – Dr. Bilal Raza</div><div class="appt-date">Pending</div></div><span class="badge badge-warning">PKR 2,500 Due</span></div>
+        <div class="action-btns"><button class="btn btn-primary">Pay Now</button></div>
+      </div>
+      <div class="card">
+        <div class="card-title">My Reports</div>
+        <div class="appt-row"><div><div class="appt-doc">COVID-19 PCR Report</div><div class="appt-date">15 Apr 2026</div></div><button class="btn btn-outline btn-sm">&#128196; PDF</button></div>
+        <div class="appt-row"><div><div class="appt-doc">Blood Panel Report</div><div class="appt-date">02 Mar 2026</div></div><button class="btn btn-outline btn-sm">&#128196; PDF</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN PANEL -->
+  <div id="panel-admin" class="content">
+    <div class="section-header">Admin Dashboard</div>
+    <div class="stats-row">
+      <div class="stat-card blue"><div class="label">Total Users</div><div class="value">1,284</div><div class="sub">+12 today</div></div>
+      <div class="stat-card green"><div class="label">Appointments Today</div><div class="value">48</div><div class="sub">6 remaining</div></div>
+      <div class="stat-card amber"><div class="label">Pending Payments</div><div class="value">PKR 82,500</div><div class="sub">33 invoices</div></div>
+      <div class="stat-card red"><div class="label">Active Cases</div><div class="value">19</div><div class="sub">+3 this week</div></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">Appointments This Week</div>
+        <div class="chart-bar-wrap">
+          <div class="chart-bar" style="height:55%;background:var(--primary-light)"><span>Mon</span></div>
+          <div class="chart-bar" style="height:80%;background:var(--primary-light)"><span>Tue</span></div>
+          <div class="chart-bar" style="height:40%;background:var(--primary-light)"><span>Wed</span></div>
+          <div class="chart-bar" style="height:95%;background:var(--accent);opacity:0.8"><span>Thu</span></div>
+          <div class="chart-bar" style="height:70%;background:var(--primary-light)"><span>Fri</span></div>
+          <div class="chart-bar" style="height:30%;background:var(--primary-light)"><span>Sat</span></div>
+          <div class="chart-bar" style="height:20%;background:var(--primary-light)"><span>Sun</span></div>
+        </div>
+        <div style="margin-top:28px;font-size:12px;color:var(--muted)">Total: 48 appointments this week</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Doctor Availability</div>
+        <div class="appt-row"><div><div class="appt-doc">Dr. Sara Ahmed</div><div class="appt-date">General – 8 slots free today</div></div><span class="badge badge-success">Available</span></div>
+        <div class="appt-row"><div><div class="appt-doc">Dr. Bilal Raza</div><div class="appt-date">Pulmonology – 2 slots free</div></div><span class="badge badge-warning">Limited</span></div>
+        <div class="appt-row"><div><div class="appt-doc">Dr. Nadia Malik</div><div class="appt-date">Cardiology – 0 slots</div></div><span class="badge badge-danger">Unavailable</span></div>
+        <div class="appt-row"><div><div class="appt-doc">Dr. Usman Tariq</div><div class="appt-date">Internal Medicine – 5 slots</div></div><span class="badge badge-success">Available</span></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-title">All Users <button class="btn btn-primary btn-sm">+ Add User</button></div>
+      <table class="table">
+        <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr><td>Ali Khan</td><td>ali.khan@gmail.com</td><td>+92 300 1234567</td><td><span class="badge badge-success">Active</span></td><td><button class="btn btn-outline btn-sm">Edit</button></td></tr>
+          <tr><td>Sara Hussain</td><td>sara.h@hotmail.com</td><td>+92 321 9876543</td><td><span class="badge badge-success">Active</span></td><td><button class="btn btn-outline btn-sm">Edit</button></td></tr>
+          <tr><td>Omar Sheikh</td><td>omar.s@gmail.com</td><td>+92 333 4567890</td><td><span class="badge badge-danger">Suspended</span></td><td><button class="btn btn-outline btn-sm">Edit</button></td></tr>
+          <tr><td>Fatima Rizvi</td><td>fatima.r@gmail.com</td><td>+92 312 6543210</td><td><span class="badge badge-success">Active</span></td><td><button class="btn btn-outline btn-sm">Edit</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">All Appointments</div>
+        <div class="appt-row"><div><div class="appt-doc">Ali Khan → Dr. Bilal Raza</div><div class="appt-date">28 Apr 2026 – 02:00 PM</div></div><span class="badge badge-info">Upcoming</span></div>
+        <div class="appt-row"><div><div class="appt-doc">Sara Hussain → Dr. Sara Ahmed</div><div class="appt-date">29 Apr 2026 – 09:00 AM</div></div><span class="badge badge-info">Upcoming</span></div>
+        <div class="appt-row"><div><div class="appt-doc">Fatima Rizvi → Dr. Usman Tariq</div><div class="appt-date">29 Apr 2026 – 11:00 AM</div></div><span class="badge badge-warning">Pending</span></div>
+        <div class="action-btns">
+          <button class="btn btn-primary btn-sm">Confirm All</button>
+          <button class="btn btn-danger btn-sm">Cancel Selected</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Revenue Overview</div>
+        <div style="margin-bottom:12px">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Consultations</span><span style="font-weight:600">PKR 1,24,000</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:75%;background:var(--primary-light)"></div></div>
+        </div>
+        <div style="margin-bottom:12px">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Lab Tests</span><span style="font-weight:600">PKR 68,500</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:45%;background:var(--success)"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Pending</span><span style="font-weight:600;color:var(--warning)">PKR 82,500</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:55%;background:var(--warning)"></div></div>
+        </div>
+        <div style="margin-top:14px;font-size:13px;font-weight:700;color:var(--primary)">Total: PKR 2,75,000 this month</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PATIENT PANEL -->
+  <div id="panel-patient" class="content">
+    <div class="section-header">Patient Panel</div>
+    <div class="stats-row">
+      <div class="stat-card blue"><div class="label">Test Status</div><div class="value">Negative</div><div class="sub">Last tested Apr 15</div></div>
+      <div class="stat-card green"><div class="label">Recovery</div><div class="value">85%</div><div class="sub">On track</div></div>
+      <div class="stat-card amber"><div class="label">Medications</div><div class="value">3</div><div class="sub">Active prescriptions</div></div>
+      <div class="stat-card red"><div class="label">Next Visit</div><div class="value">3 Days</div><div class="sub">May 04, 2026</div></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">Health Status</div>
+        <div class="user-info-row">
+          <div class="big-avatar" style="background:linear-gradient(135deg,#0F6E56,#1D9E75)">AK</div>
+          <div>
+            <div style="font-weight:700;color:var(--text)">Ali Khan</div>
+            <div style="font-size:12px;color:var(--muted)">Patient ID: #PAT-00842</div>
+            <span class="badge badge-success" style="margin-top:4px">COVID Negative</span>
+          </div>
+        </div>
+        <div style="margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Oxygen Level</span><span style="font-weight:600;color:var(--success)">98%</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:98%;background:var(--success)"></div></div>
+        </div>
+        <div style="margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Temperature</span><span style="font-weight:600;color:var(--success)">98.4°F</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:60%;background:var(--primary-light)"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Recovery Progress</span><span style="font-weight:600;color:var(--success)">85%</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:85%;background:var(--success)"></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Prescriptions</div>
+        <div class="appt-row"><div><div class="appt-doc">Paracetamol 500mg</div><div class="appt-date">Twice daily – 7 days</div></div><span class="badge badge-success">Active</span></div>
+        <div class="appt-row"><div><div class="appt-doc">Vitamin C 1000mg</div><div class="appt-date">Once daily – 14 days</div></div><span class="badge badge-success">Active</span></div>
+        <div class="appt-row"><div><div class="appt-doc">Zinc Supplement</div><div class="appt-date">Once daily – 14 days</div></div><span class="badge badge-success">Active</span></div>
+        <div class="appt-row"><div><div class="appt-doc">Azithromycin 500mg</div><div class="appt-date">Completed Apr 20</div></div><span class="badge badge-info">Done</span></div>
+        <div class="action-btns"><button class="btn btn-outline btn-sm">&#128196; Download PDF</button></div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">Lab Reports</div>
+        <div class="appt-row"><div><div class="appt-doc">COVID-19 PCR Test</div><div class="appt-date">15 Apr 2026 – Result: Negative</div></div><button class="btn btn-outline btn-sm">&#128196; PDF</button></div>
+        <div class="appt-row"><div><div class="appt-doc">Complete Blood Count</div><div class="appt-date">15 Apr 2026 – Normal Range</div></div><button class="btn btn-outline btn-sm">&#128196; PDF</button></div>
+        <div class="appt-row"><div><div class="appt-doc">Chest X-Ray</div><div class="appt-date">02 Mar 2026 – Clear</div></div><button class="btn btn-outline btn-sm">&#128196; PDF</button></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Doctor Notes</div>
+        <div style="font-size:13px;color:var(--text);line-height:1.7;padding:8px;background:var(--bg);border-radius:8px;margin-bottom:10px">
+          Patient is recovering well. Continue current medication schedule. Maintain hydration. Quarantine lifted — cleared for normal activity. Follow-up on May 4th.
+        </div>
+        <div style="font-size:12px;color:var(--muted)">Dr. Sara Ahmed – 15 Apr 2026</div>
+        <div class="action-btns">
+          <button class="btn btn-primary btn-sm">Book Follow-up</button>
+          <button class="btn btn-outline btn-sm">&#128241; Contact Doctor</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Appointment History</div>
+      <table class="table">
+        <thead><tr><th>Date</th><th>Doctor</th><th>Type</th><th>Status</th><th>Report</th></tr></thead>
+        <tbody>
+          <tr><td>15 Apr 2026</td><td>Dr. Sara Ahmed</td><td>COVID Consultation</td><td><span class="badge badge-success">Completed</span></td><td><button class="btn btn-outline btn-sm">PDF</button></td></tr>
+          <tr><td>28 Apr 2026</td><td>Dr. Bilal Raza</td><td>Follow-up</td><td><span class="badge badge-info">Upcoming</span></td><td>—</td></tr>
+          <tr><td>02 Mar 2026</td><td>Dr. Sara Ahmed</td><td>Initial Visit</td><td><span class="badge badge-success">Completed</span></td><td><button class="btn btn-outline btn-sm">PDF</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+function switchPanel(name) {
+  document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.ptab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
